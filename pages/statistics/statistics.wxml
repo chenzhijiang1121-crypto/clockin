@@ -1,0 +1,118 @@
+<!--pages/statistics/statistics.wxml-->
+<view class="container">
+  <!-- 统计卡片 -->
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-value">{{totalDays}}</text>
+      <text class="stat-label">累计打卡</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{streakDays}}</text>
+      <text class="stat-label">连续打卡</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{maxStreakDays}}</text>
+      <text class="stat-label">最长连续</text>
+    </view>
+  </view>
+
+  <!-- 打卡日历 -->
+  <view class="calendar-section card">
+    <view class="calendar-header">
+      <text class="calendar-title">{{currentYear}}年{{currentMonth}}月</text>
+      <view class="calendar-nav">
+        <text class="nav-btn" bindtap="prevMonth">&lt;</text>
+        <text class="nav-btn" bindtap="nextMonth">&gt;</text>
+      </view>
+    </view>
+    <view class="calendar-weekdays">
+      <text class="weekday" wx:for="{{weekdays}}" wx:key="index">{{item}}</text>
+    </view>
+    <view class="calendar-days">
+      <view
+        class="day-item {{item.isComplete ? 'complete' : ''}} {{item.checked && !item.isComplete ? 'partial' : ''}} {{item.today ? 'today' : ''}} {{item.future ? 'future' : ''}}"
+        wx:for="{{calendarDays}}"
+        wx:key="date"
+        bindtap="onDayClick"
+        data-date="{{item.date}}"
+      >
+        <text class="day-num">{{item.day}}</text>
+        <text class="day-count" wx:if="{{item.checked && item.completedCount > 0}}">{{item.completedCount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 日历详情弹窗 -->
+  <view class="dialog-mask" wx:if="{{showDayDetail}}" bindtap="hideDayDetail">
+    <view class="dialog-content day-detail" catchtap="true">
+      <view class="dialog-header">
+        <text class="dialog-title">{{selectedDate}} 详情</text>
+        <text class="dialog-close" bindtap="hideDayDetail">✕</text>
+      </view>
+      <view class="dialog-body">
+        <view class="day-status" wx:if="{{dayDetail}}">
+          <view class="status-badge {{dayDetail.isComplete ? 'success' : 'warning'}}">
+            {{dayDetail.isComplete ? '全部完成' : '部分完成'}}
+          </view>
+          <text class="completed-text">{{dayDetail.completedCount || 0}}/{{dayDetail.totalCount || 0}}</text>
+        </view>
+        <view class="completed-items" wx:if="{{dayDetail && dayDetail.items && dayDetail.items.length > 0}}">
+          <text class="items-label">已完成事项：</text>
+          <view class="items-list">
+            <text class="item-tag" wx:for="{{dayDetail.items}}" wx:key="id" wx:for-item="subItem">{{subItem.name}}</text>
+          </view>
+        </view>
+        <view class="no-record" wx:if="{{!dayDetail}}">
+          <text>当天无打卡记录</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 月度统计 -->
+  <view class="month-stats card">
+    <view class="stat-title">本月统计</view>
+    <view class="stat-row">
+      <text class="stat-label">本月打卡</text>
+      <text class="stat-value">{{monthDays}} 天</text>
+    </view>
+    <view class="stat-row">
+      <text class="stat-label">本月遗漏</text>
+      <text class="stat-value">{{missedDays}} 天</text>
+    </view>
+    <view class="stat-row">
+      <text class="stat-label">打卡率</text>
+      <text class="stat-value text-primary">{{monthRate}}%</text>
+    </view>
+  </view>
+
+  <!-- 全部记录 -->
+  <view class="records-section">
+    <view class="section-header">
+      <text class="section-title">全部打卡记录</text>
+    </view>
+    <view class="records-list card">
+      <view class="record-item" wx:for="{{allRecords}}" wx:key="id">
+        <view class="record-date">
+          <text class="date-day">{{item.day}}</text>
+          <text class="date-month">{{item.month}}</text>
+        </view>
+        <view class="record-info">
+          <text class="record-time">{{item.time}}</text>
+          <text class="record-completed">完成 {{item.completedCount || 0}}/{{item.totalCount || 0}}</text>
+          <view class="record-items" wx:if="{{item.items && item.items.length > 0}}">
+            <text class="record-item-tag" wx:for="{{item.items}}" wx:key="id" wx:for-item="subItem">{{subItem.name}}</text>
+          </view>
+        </view>
+        <view class="record-status">
+          <view class="status-dot {{item.isComplete ? 'success' : 'warning'}}"></view>
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{allRecords.length === 0}}">
+        <text>暂无打卡记录</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,79 @@
+<!--pages/ranking/ranking.wxml-->
+<view class="container">
+  <!-- 前三名展示 -->
+  <view class="top-three">
+    <!-- 第二名 -->
+    <view class="rank-item rank-2" wx:if="{{rankList[1]}}">
+      <view class="rank-avatar">{{rankList[1].name ? rankList[1].name[0] : 'U'}}</view>
+      <view class="rank-info">
+        <text class="rank-name">{{rankList[1].name || '未命名'}}</text>
+        <view class="rank-badge">2</view>
+      </view>
+      <text class="rank-days">{{rankList[1].totalDays || 0}}天</text>
+    </view>
+
+    <!-- 第一名 -->
+    <view class="rank-item rank-1" wx:if="{{rankList[0]}}">
+      <view class="rank-crown">👑</view>
+      <view class="rank-avatar">{{rankList[0].name ? rankList[0].name[0] : 'U'}}</view>
+      <view class="rank-info">
+        <text class="rank-name">{{rankList[0].name || '未命名'}}</text>
+        <view class="rank-badge">1</view>
+      </view>
+      <text class="rank-days">{{rankList[0].totalDays || 0}}天</text>
+    </view>
+
+    <!-- 第三名 -->
+    <view class="rank-item rank-3" wx:if="{{rankList[2]}}">
+      <view class="rank-avatar">{{rankList[2].name ? rankList[2].name[0] : 'U'}}</view>
+      <view class="rank-info">
+        <text class="rank-name">{{rankList[2].name || '未命名'}}</text>
+        <view class="rank-badge">3</view>
+      </view>
+      <text class="rank-days">{{rankList[2].totalDays || 0}}天</text>
+    </view>
+  </view>
+
+  <!-- 排行榜列表 -->
+  <view class="ranking-list card">
+    <view class="list-header">
+      <text class="header-rank">排名</text>
+      <text class="header-user">用户</text>
+      <text class="header-days">打卡天数</text>
+    </view>
+
+    <view class="list-items">
+      <view
+        class="list-row {{item.isMe ? 'my-row' : ''}}"
+        wx:for="{{rankList}}"
+        wx:key="id"
+      >
+        <view class="row-rank">
+          <view class="rank-num {{item.rank <= 3 ? 'rank-top' : ''}}">{{item.rank}}</view>
+        </view>
+        <view class="row-user">
+          <view class="user-avatar">{{item.name ? item.name[0] : 'U'}}</view>
+          <text class="user-name">{{item.name || '未命名'}}</text>
+          <text class="user-me" wx:if="{{item.isMe}}">我</text>
+        </view>
+        <view class="row-days">
+          <text class="days-value">{{item.totalDays || 0}}</text>
+          <text class="days-unit">天</text>
+        </view>
+      </view>
+
+      <view class="empty-tip" wx:if="{{rankList.length === 0}}">
+        <text>暂无排名数据</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 我的排名 -->
+  <view class="my-rank card" wx:if="{{myRank}}">
+    <view class="my-rank-title">我的排名</view>
+    <view class="my-rank-content">
+      <view class="my-rank-num">第{{myRank}}名</view>
+      <text class="my-rank-days">累计打卡 {{myDays}} 天</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,38 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/partner/partner",
+    "pages/statistics/statistics",
+    "pages/ranking/ranking"
+  ],
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#07C160",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "我的打卡"
+      },
+      {
+        "pagePath": "pages/partner/partner",
+        "text": "搭档打卡"
+      }
+    ]
+  },
+  "window": {
+    "navigationBarTitleText": "每日打卡",
+    "navigationBarBackgroundColor": "#07C160",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f7f7f7"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于打卡定位"
+    }
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

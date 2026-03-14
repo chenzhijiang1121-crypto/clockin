@@ -1,0 +1,219 @@
+<!--pages/index/index.wxml-->
+<view class="container" bindtap="onContainerTap">
+  <!-- 顶部统计卡片 -->
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-value">{{totalDays}}</text>
+      <text class="stat-label">累计打卡</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{streakDays}}</text>
+      <text class="stat-label">连续打卡</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{totalPoints}}</text>
+      <text class="stat-label">累计积分</text>
+    </view>
+  </view>
+
+  <!-- 打卡事项列表 -->
+  <view class="items-section card" bindtap="onItemsSectionTap">
+    <view class="items-header">
+      <text class="items-title">今日打卡事项</text>
+      <text class="items-count">{{checkedCount}}/{{totalCount}}</text>
+    </view>
+    <view class="items-list">
+      <view class="slide-item" wx:for="{{items}}" wx:key="id">
+        <movable-area class="movable-area">
+          <movable-view
+            class="movable-view"
+            direction="horizontal"
+            damping="100"
+            out-of-bounds="true"
+            x="{{item.moveX || 0}}"
+            animation="{{true}}"
+            bindtouchstart="onTouchStart"
+            bindtouchmove="onTouchMove"
+            bindtouchend="onTouchEnd"
+            data-id="{{item.id}}"
+          >
+            <view class="item-content" style="width: 100%;">
+              <view class="checkbox {{item.checked ? 'checked' : ''}}" bindtap="toggleItem" data-id="{{item.id}}">
+                <text class="check-icon" wx:if="{{item.checked}}">✓</text>
+              </view>
+              <input
+                wx:if="{{item.editing}}"
+                class="item-input"
+                value="{{item.editName}}"
+                bindinput="onItemEditInput"
+                bindblur="onItemEditBlur"
+                bindconfirm="onItemEditConfirm"
+                data-id="{{item.id}}"
+                focus="{{item.editing}}"
+              />
+              <view wx:else class="item-text-container" bindtap="onItemTap" bindlongpress="startEditItem" data-id="{{item.id}}">
+                <text class="item-text {{item.checked ? 'checked' : ''}}">{{item.name}}</text>
+                <text class="item-points {{item.checked ? 'checked' : ''}}">{{item.points}}积分</text>
+              </view>
+              <text class="item-time" wx:if="{{item.checked && item.checkTime}}">{{item.checkTime}}</text>
+            </view>
+          </movable-view>
+        </movable-area>
+        <view class="delete-btn" bindtap="deleteItem" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+    <view class="add-item-row" bindtap="showAddItemDialog">
+      <text class="add-icon">+</text>
+      <text class="add-text">添加事项</text>
+    </view>
+  </view>
+
+  <!-- 打卡按钮区域 -->
+  <view class="clockin-section">
+    <view class="clockin-btn-wrapper">
+      <button
+        class="clockin-btn {{canClockIn === false ? 'disabled' : ''}} {{checkedCount === totalCount && totalCount > 0 ? 'completed' : ''}}"
+        bindtap="handleClockIn"
+        disabled="{{canClockIn === false}}"
+      >
+        <text class="clockin-icon">{{canClockIn ? (checkedCount === totalCount && totalCount > 0 ? '✓' : '') : '✓'}}</text>
+        <text class="clockin-text">{{canClockIn ? (checkedCount === totalCount && totalCount > 0 ? '今日完成' : '打卡') : '已打卡'}}</text>
+      </button>
+      <text class="clockin-time">{{canClockIn ? currentTime : ''}}</text>
+    </view>
+    <view class="location-text" wx:if="{{location}}">
+      <text class="location-icon">📍</text>
+      <text>{{location}}</text>
+    </view>
+  </view>
+
+  <!-- 今日状态 -->
+  <view class="status-card card" wx:if="{{todayRecord}}">
+    <view class="status-header">
+      <text class="status-title">今日打卡详情</text>
+      <view class="badge {{todayRecord.isComplete ? 'badge-success' : 'badge-warning'}}">
+        {{todayRecord.isComplete ? '已完成' : '部分完成'}}
+      </view>
+    </view>
+    <view class="status-info">
+      <view class="info-row">
+        <text class="info-label">打卡时间</text>
+        <text class="info-value">{{todayRecord.time}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">完成事项</text>
+        <text class="info-value">{{checkedCount}}/{{totalCount}}</text>
+      </view>
+      <view class="info-row" wx:if="{{todayRecord.location}}">
+        <text class="info-label">打卡地点</text>
+        <text class="info-value">{{todayRecord.location}}</text>
+      </view>
+      <view class="completed-items" wx:if="{{checkedItems && checkedItems.length > 0}}">
+        <text class="items-label">已完成事项：</text>
+        <view class="items-tags">
+          <text class="item-tag" wx:for="{{checkedItems}}" wx:key="id">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 打卡记录列表 -->
+  <view class="records-section">
+    <view class="section-header">
+      <text class="section-title">最近记录</text>
+      <text class="section-more" bindtap="goStatistics">查看全部 ></text>
+    </view>
+    <view class="records-list">
+      <view class="record-item" wx:for="{{recentRecords}}" wx:key="id">
+        <view class="record-date">
+          <text class="date-day">{{item.day}}</text>
+          <text class="date-month">{{item.month}}</text>
+        </view>
+        <view class="record-info">
+          <text class="record-time">{{item.time}}</text>
+          <text class="record-completed">完成 {{item.completedCount || 0}}/{{item.totalCount || 0}}</text>
+        </view>
+        <view class="record-status">
+          <view class="status-dot {{item.isComplete ? 'success' : 'warning'}}"></view>
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{recentRecords.length === 0}}">
+        <text>暂无打卡记录，点击上方按钮开始打卡吧！</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 排行榜入口 -->
+  <view class="ranking-entry" bindtap="goRanking">
+    <text class="ranking-icon">🏆</text>
+    <text class="ranking-text">排行榜</text>
+    <text class="ranking-arrow">></text>
+  </view>
+
+  <!-- 添加事项弹窗 -->
+  <view class="dialog-mask" wx:if="{{showDialog}}" bindtap="hideAddItemDialog">
+    <view class="dialog-content" catchtap="true">
+      <view class="dialog-header">
+        <text class="dialog-title">添加打卡事项</text>
+        <text class="dialog-close" bindtap="hideAddItemDialog">✕</text>
+      </view>
+      <view class="dialog-body">
+        <input
+          class="dialog-input"
+          placeholder="请输入事项名称"
+          value="{{newItemName}}"
+          bindinput="onNewItemInput"
+          focus="{{showDialog}}"
+        />
+        <view class="dialog-points">
+          <text class="points-label">积分：</text>
+          <input
+            class="points-input"
+            type="number"
+            placeholder="积分数值"
+            value="{{newItemPoints}}"
+            bindinput="onPointsInput"
+          />
+        </view>
+      </view>
+      <view class="dialog-footer">
+        <button class="dialog-btn dialog-btn-cancel" bindtap="hideAddItemDialog">取消</button>
+        <button class="dialog-btn dialog-btn-confirm" bindtap="confirmAddItem">确定</button>
+      </view>
+    </view>
+  </view>
+  <!-- 编辑事项弹窗 -->
+  <view class="dialog-mask" wx:if="{{showEditDialog}}" bindtap="hideEditItemDialog">
+    <view class="dialog-content" catchtap="true">
+      <view class="dialog-header">
+        <text class="dialog-title">编辑打卡事项</text>
+        <text class="dialog-close" bindtap="hideEditItemDialog">✕</text>
+      </view>
+      <view class="dialog-body">
+        <input
+          class="dialog-input"
+          placeholder="请输入事项名称"
+          value="{{editingItemName}}"
+          bindinput="onEditingItemInput"
+          focus="{{showEditDialog}}"
+        />
+        <view class="dialog-points">
+          <text class="points-label">积分：</text>
+          <input
+            class="points-input"
+            type="number"
+            placeholder="积分数值"
+            value="{{editingItemPoints}}"
+            bindinput="onEditingPointsInput"
+          />
+        </view>
+      </view>
+      <view class="dialog-footer">
+        <button class="dialog-btn dialog-btn-cancel" bindtap="hideEditItemDialog">取消</button>
+        <button class="dialog-btn dialog-btn-confirm" bindtap="confirmEditItem">确定</button>
+      </view>
+    </view>
+  </view>
+</view>

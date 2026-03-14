@@ -1,0 +1,142 @@
+<!--pages/partner/partner.wxml-->
+<view class="container">
+  <!-- 绑定搭档区域 -->
+  <view class="bind-section card" wx:if="{{!partnerId}}">
+    <view class="bind-header">
+      <text class="bind-title">绑定打卡搭档</text>
+      <text class="bind-desc">输入搭档ID，一起打卡互相监督</text>
+      <text class="bind-tips">测试搭档ID: 123456</text>
+    </view>
+    <view class="bind-form">
+      <input
+        class="bind-input"
+        placeholder="请输入搭档ID"
+        value="{{partnerInput}}"
+        bindinput="onPartnerInput"
+      />
+      <button class="bind-btn" bindtap="bindPartner">绑定</button>
+    </view>
+  </view>
+
+  <!-- 搭档信息卡片 -->
+  <view class="partner-card card" wx:if="{{partner}}">
+    <view class="partner-header">
+      <view class="partner-avatar">{{partner.name ? partner.name[0] : 'P'}}</view>
+      <view class="partner-info">
+        <text class="partner-name">{{partner.name || '未命名'}}</text>
+        <text class="partner-id">ID: {{partner.id}}</text>
+      </view>
+      <button class="unbind-btn" size="mini" bindtap="unbindPartner">解绑</button>
+    </view>
+
+    <!-- 搭档统计 -->
+    <view class="partner-stats">
+      <view class="partner-stat-item">
+        <text class="stat-value">{{partner.totalDays || 0}}</text>
+        <text class="stat-label">累计打卡</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="partner-stat-item">
+        <text class="stat-value">{{partner.streakDays || 0}}</text>
+        <text class="stat-label">连续打卡</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="partner-stat-item">
+        <text class="stat-value">{{partner.todayStatus === 'complete' ? '已打卡' : (partner.todayStatus === 'partial' ? '部分打卡' : '未打卡')}}</text>
+        <text class="stat-label">今日状态</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="partner-stat-item">
+        <text class="stat-value">{{partner.totalPoints || 0}}</text>
+        <text class="stat-label">累计积分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搭档打卡事项 -->
+  <view class="partner-items card" wx:if="{{partner}}">
+    <view class="items-header">
+      <text class="items-title">搭档打卡事项</text>
+    </view>
+    <view class="items-list">
+      <view class="item-row" wx:for="{{partnerItems}}" wx:key="id">
+        <view class="checkbox {{item.checked ? 'checked' : ''}}">
+          <text class="check-icon" wx:if="{{item.checked}}">✓</text>
+        </view>
+        <text class="item-text {{item.checked ? 'checked' : ''}}">{{item.name}}</text>
+        <text class="item-time" wx:if="{{item.checked && item.checkTime}}">{{item.checkTime}}</text>
+      </view>
+    </view>
+    <view class="item-summary">
+      <text class="summary-text">今日完成: {{partnerCheckedCount}}/{{partnerTotalCount}}</text>
+    </view>
+  </view>
+
+  <!-- 打卡对比 -->
+  <view class="compare-section card" wx:if="{{partner}}">
+    <view class="compare-title">打卡对比</view>
+    <view class="compare-content">
+      <view class="compare-user">
+        <text class="compare-label">我</text>
+        <view class="compare-bar">
+          <view class="bar-fill mine" style="width: {{myPercent}}%"></view>
+        </view>
+        <text class="compare-value">{{myDays}}天</text>
+      </view>
+      <view class="compare-user">
+        <text class="compare-label">搭档</text>
+        <view class="compare-bar">
+          <view class="bar-fill partner" style="width: {{partnerPercent}}%"></view>
+        </view>
+        <text class="compare-value">{{partner.totalDays || 0}}天</text>
+      </view>
+    </view>
+    <view class="compare-title">积分对比</view>
+    <view class="compare-content">
+      <view class="compare-user">
+        <text class="compare-label">我</text>
+        <view class="compare-bar">
+          <view class="bar-fill mine" style="width: {{myPointsPercent}}%"></view>
+        </view>
+        <text class="compare-value">{{myPoints}}分</text>
+      </view>
+      <view class="compare-user">
+        <text class="compare-label">搭档</text>
+        <view class="compare-bar">
+          <view class="bar-fill partner" style="width: {{partnerPointsPercent}}%"></view>
+        </view>
+        <text class="compare-value">{{partnerPoints || 0}}分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搭档打卡记录 -->
+  <view class="records-section" wx:if="{{partner}}">
+    <view class="section-header">
+      <text class="section-title">搭档打卡记录</text>
+    </view>
+    <view class="records-list card">
+      <view class="record-item" wx:for="{{partnerRecords}}" wx:key="id">
+        <view class="record-date">
+          <text class="date-day">{{item.day}}</text>
+          <text class="date-month">{{item.month}}</text>
+        </view>
+        <view class="record-info">
+          <text class="record-time">{{item.time}}</text>
+          <text class="record-completed">完成 {{item.completedCount || 0}}/{{item.totalCount || 0}}</text>
+        </view>
+        <view class="record-status">
+          <view class="status-dot {{item.isComplete ? 'success' : 'warning'}}"></view>
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{partnerRecords.length === 0}}">
+        <text>搭档暂无打卡记录</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 激励语 -->
+  <view class="motivation-section" wx:if="{{partner}}">
+    <text class="motivation-text">{{motivationText}}</text>
+  </view>
+</view>
